@@ -98,8 +98,9 @@ if "picks" in a[a.index("--json-schema") + 1]:
     o = {"picks": [{"n": 0, "category": "agents", "is_research": True}, {"n": 0, "category": "agents", "is_research": True},
                    {"n": 99, "category": "agents", "is_research": True}, {"n": 1, "category": "evals", "is_research": False}]}
 else:
-    o = {"is_research": True, "title_ru": "Название", "gist": "Вывод.", "question": "Вопрос.", "method": "120 задач.",
-         "results": ["Успех 57,5%.", "Рост на 999%."], "limits": [], "practice": "Совет.", "terms": []}
+    o = {"is_research": True, "title_ru": "Название", "gist": "Вывод.", "what": "Что.", "why": "Зачем.", "how": ["120 задач.", "888 задач."],
+         "results": [{"head": "Успех", "text": "57,5%."}, {"head": "Рост", "text": "На 999%."}], "nuances": ["Хуже на 777%."],
+         "limits": [], "outcome": "Итог.", "practice": "Совет.", "terms": []}
 print(json.dumps({"is_error": False, "structured_output": o}))
 '''
 
@@ -125,7 +126,9 @@ class WholeRun(unittest.TestCase):
                 self.assertEqual(d.main(), 0)
                 day = json.loads((data / "days" / f"{today}.json").read_text())
                 self.assertEqual(len(day["items"]), 1)
-                self.assertEqual(day["items"][0]["results"], ["Успех 57,5%."])
+                it = day["items"][0]
+                self.assertEqual((it["results"], it["how"], it["nuances"]),
+                                 ([{"head": "Успех", "text": "57,5%."}], ["120 задач."], []))
                 self.assertEqual(day["items"][0]["basis"], "full")
                 self.assertEqual(d.main(), 0)  # повторный запуск не создаёт дублей
                 self.assertEqual(len(json.loads((data / "days" / f"{today}.json").read_text())["items"]), 1)
@@ -140,7 +143,8 @@ class Shipped(unittest.TestCase):
             for i in json.loads(p.read_text("utf-8"))["items"]:
                 self.assertIn(i["source"], ids)
                 self.assertIn(i["category"], d.CATEGORIES)
-                self.assertTrue(i["url"].startswith("https://") and i["results"] and i["gist"])
+                self.assertTrue(i["url"].startswith("https://") and i["gist"])
+                self.assertTrue(all(i[k] for k in ("what", "why", "how", "outcome")) and all(r["head"] and r["text"] for r in i["results"]))
 
 
 if __name__ == "__main__":

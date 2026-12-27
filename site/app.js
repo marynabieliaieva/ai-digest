@@ -66,7 +66,7 @@ async function json(path) {
 function card(it) {
   const [evName, evText] = EVIDENCE[it.evidence] ?? ["Источник", ""];
   const section = (h, body) => body && (!Array.isArray(body) || body.length)
-    ? [el("h4", {}, h), Array.isArray(body) ? el("ul", {}, body.map(t => el("li", {}, t))) : el("p", {}, body)] : [];
+    ? [el("h4", {}, h), Array.isArray(body) ? el("ul", {}, body.map(t => el("li", {}, t.head ? [el("b", {}, t.head), " ", el("span", {}, t.text)] : t))) : el("p", {}, body)] : [];
   const heart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   heart.setAttribute("viewBox", "0 0 24 24");
   heart.setAttribute("aria-hidden", "true");
@@ -98,9 +98,10 @@ function card(it) {
       el("p", { class: "gist" }, it.gist),
       el("div", { class: "more" }, el("span", {}, "Подробнее"), el("span", {}, "Свернуть"))),
     el("div", { class: "body" },
-      section("Что проверяли", it.question), section("Как проверяли", it.method),
-      section("Что получилось", it.results), section("Ограничения", it.limits),
-      it.practice && el("div", { class: "practice" }, el("h4", {}, "Что взять в работу"), el("p", {}, it.practice)),
+      section("Что", it.what), section("Зачем", it.why), section("Как", it.how),
+      section("Результаты", it.results), section("Нюансы", it.nuances), section("Ограничения", it.limits),
+      it.outcome && el("div", { class: "outcome" }, el("h4", {}, "Итог"), el("p", {}, it.outcome)),
+      section("Что взять в работу", it.practice),
       it.terms?.length ? [el("h4", {}, "Термины"), el("dl", {}, it.terms.flatMap(t => [el("dt", {}, t.term), el("dd", {}, t.meaning)]))] : [],
       el("p", { class: "orig" }, evText + " " + (it.note ? `Пометка авторов: ${it.note}. ` : "")
         + (it.basis === "abstract" ? "Пересказ сделан по аннотации. " : "") + authors + "Оригинал: ", el("span", { lang: "en" }, it.title)),
@@ -111,7 +112,7 @@ function card(it) {
 function cards(items) {
   const q = query.trim().toLowerCase();
   const hit = items.filter(i => (!topic || i.category === topic)
-    && (!q || [i.title, i.title_ru, i.gist, i.source_name, ...i.results].join(" ").toLowerCase().includes(q)));
+    && (!q || [i.title, i.title_ru, i.gist, i.source_name, JSON.stringify([i.what, i.how, i.results, i.nuances, i.outcome])].join(" ").toLowerCase().includes(q)));
   return hit.length ? hit.map(card) : [el("p", { class: "empty" }, q || topic ? "Ничего не нашлось. Попробуйте другую тему или слово." : "Здесь пока пусто.")];
 }
 
@@ -132,6 +133,8 @@ async function feed(want) {
   if (!idx.days.length) return [el("p", { class: "empty" }, "Первый выпуск ещё готовится.")];
   const cur = idx.days.find(d => d.day === want) ?? idx.days[0];
   const { items } = await json(`days/${cur.day}.json`);
+  for (const i of items) if (saved.has(i.id)) saved.set(i.id, i);  // пересказ мог обновиться
+  store.set("saved", Object.fromEntries(saved));
   const box = el("div");
   const redraw = () => box.replaceChildren(...cards(items));
   redraw();

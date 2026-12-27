@@ -34,7 +34,7 @@ UA = "ai-digest/1.0 (+https://github.com/marynabieliaieva/ai-digest)"
 WINDOW_DAYS = 7        # насколько старую публикацию ещё считаем новой
 MAX_ITEMS = 8          # карточек в день
 MAX_ARXIV = 70         # сколько препринтов показываем отборщику
-MAX_TEXT = 45_000      # символов полного текста на одну публикацию
+MAX_TEXT = 110_000     # символов полного текста на одну публикацию
 CATEGORIES = ("models", "agents", "evals", "safety", "engineering", "science")
 
 KEYWORDS = {
@@ -285,15 +285,19 @@ PICK_SCHEMA = {
         "type": "object", "required": ["n", "category", "is_research"], "properties": {
             "n": {"type": "integer"}, "category": {"type": "string", "enum": list(CATEGORIES)},
             "is_research": {"type": "boolean"}}}}}}
+LINES = {"type": "array", "items": {"type": "string"}}
 SUMMARY_SCHEMA = {
     "type": "object",
-    "required": ["is_research", "title_ru", "gist", "question", "method", "results", "limits", "practice", "terms"],
+    "required": ["is_research", "title_ru", "gist", "what", "why", "how", "results", "nuances", "limits", "outcome",
+                 "practice", "terms"],
     "properties": {
         "is_research": {"type": "boolean"}, "title_ru": {"type": "string"}, "gist": {"type": "string"},
-        "question": {"type": "string"}, "method": {"type": "string"},
-        "results": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string"}},
-        "limits": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
-        "practice": {"type": "string"},
+        "what": {"type": "string"}, "why": {"type": "string"}, "how": {**LINES, "minItems": 1, "maxItems": 5},
+        "results": {"type": "array", "minItems": 1, "maxItems": 5, "items": {
+            "type": "object", "required": ["head", "text"],
+            "properties": {"head": {"type": "string"}, "text": {"type": "string"}}}},
+        "nuances": {**LINES, "maxItems": 5}, "limits": {**LINES, "maxItems": 4},
+        "outcome": {"type": "string"}, "practice": {"type": "string"},
         "terms": {"type": "array", "maxItems": 5, "items": {
             "type": "object", "required": ["term", "meaning"],
             "properties": {"term": {"type": "string"}, "meaning": {"type": "string"}}}}}}
@@ -391,6 +395,9 @@ def full_text(it: dict) -> str:
     except Exception as e:
         print(f"  полный текст недоступен: {e}")
         body = ""
+    cut = body.rfind(" References ")  # список литературы не пересказываем
+    if cut > len(body) * 0.4:
+        body = body[:cut]
     it["basis"] = "full" if len(body) > 3000 else "abstract"
     if len(body) > MAX_TEXT:  # начало с методом и конец с ограничениями
         body = body[: MAX_TEXT * 2 // 3] + " […] " + body[-MAX_TEXT // 3:]
@@ -432,6 +439,12 @@ def ungrounded(sentence: str, nums: set[str]) -> list[str]:
     return bad
 
 
+def texts(s: dict) -> list[str]:
+    """Все строки пересказа, где могут стоять числа."""
+    return [s[k] for k in ("title_ru", "gist", "what", "why", "outcome", "practice")] + s["how"] + s["nuances"] \
+        + s["limits"] + [r["head"] + " " + r["text"] for r in s["results"]]
+
+
 def summarize(it: dict, model: str) -> dict | None:
     text = full_text(it)
     if len(text) < 300:
@@ -443,12 +456,22 @@ def summarize(it: dict, model: str) -> dict | None:
 - Простые короткие предложения. Каждую аббревиатуру при первом упоминании расшифруй и объясни.
 - title_ru: точный перевод названия, без рекламы.
 - gist: одно предложение — главный вывод самым простым языком.
-- question: что проверяли, одно-два предложения. method: как проверяли, на чём и сколько, одно-три предложения.
-- results: конкретные результаты, по одному в строке. Числа переписывай из текста цифрами точно как там,
-  не округляй и не считай новых. Процентные пункты не называй процентами.
-- limits: только ограничения, которые прямо следуют из текста. Если их нет, верни пустой список.
-- practice: что из этого может взять инженер по тестированию или разработчик агентов, одно-два предложения.
+- what (что): что сделали или проверили, одно-два предложения.
+- why (зачем): какую проблему это решает и почему она важна, одно-три предложения.
+- how (как): две-пять строк — на чём проверяли, сколько, с чем сравнивали, как считали успех.
+- results (результаты): три-пять главных. head — вывод в нескольких словах, text — чем он подтверждён, с числами и
+  с тем, с чем сравнивали. Числа переписывай из текста цифрами точно как там, не считай новых.
+  Процентные пункты не называй процентами.
+- nuances (нюансы): до пяти строк с тем, что меняет понимание результата: исключения, где эффект пропал или
+  перевернулся, цена и побочные эффекты, неожиданное, причина эффекта по словам авторов. Не повторяй results.
+  Если таких деталей в тексте нет, верни пустой список.
+- limits (ограничения): только то, что прямо следует из текста, включая интерес авторов к своему продукту.
+  Если их нет, верни пустой список.
+- outcome (итог): что из работы следует и где это верно, одно-три предложения. Не повторяй gist дословно.
+- practice: что может сделать инженер по тестированию или разработчик агентов, одно-три конкретных действия.
   Не обещай больше, чем показано в работе.
+- Без воды: каждая строка несёт новый факт. Не пиши «авторы провели исследование», «это важно», «интересно, что»
+  и общие слова без содержания. Лучше меньше строк, чем пустая строка.
 - terms: до пяти терминов с объяснением в одно предложение.
 - Пересказывай своими словами, не переводи абзацы подряд.
 - is_research = false, если в тексте нет собственного исследования, измерения или стандарта.
@@ -459,23 +482,25 @@ def summarize(it: dict, model: str) -> dict | None:
         s = ask(prompt, SUMMARY_SCHEMA, model)
         if not s["is_research"]:
             return None
-        bad = sorted({b for t in [s["title_ru"], s["gist"], s["question"], s["method"], s["practice"], *s["results"],
-                                  *s["limits"]] for b in ungrounded(t, nums)})
+        bad = sorted({b for t in texts(s) for b in ungrounded(t, nums)})
         if not bad:
             break
         prompt = base + f"\n\nВ прошлой версии были числа, которых нет в источнике: {', '.join(bad)}. Не используй их."
     if bad:  # что не подтвердилось — не публикуем
-        s["results"] = [r for r in s["results"] if not ungrounded(r, nums)]
-        s["limits"] = [r for r in s["limits"] if not ungrounded(r, nums)]
-        for k in ("method", "practice", "question"):
-            if ungrounded(s[k], nums):
+        ok = lambda t: not ungrounded(t, nums)
+        s["results"] = [r for r in s["results"] if ok(r["head"] + " " + r["text"])]
+        for k in ("how", "nuances", "limits"):
+            s[k] = [t for t in s[k] if ok(t)]
+        for k in ("what", "why", "outcome", "practice"):
+            if not ok(s[k]):
                 s[k] = ""
-        if not s["results"] or ungrounded(s["gist"] + " " + s["title_ru"], nums):
+        if not s["results"] or not ok(s["gist"] + " " + s["title_ru"]):
             print(f"  отброшено, числа не подтверждаются: {it['title'][:80]}")
             return None
     keep = ("id", "url", "title", "date", "source", "source_name", "evidence", "category", "basis")
     return {**{k: it[k] for k in keep}, "authors": it["authors"][:12], "note": it.get("note", ""),
-            **{k: s[k] for k in ("title_ru", "gist", "question", "method", "results", "limits", "practice", "terms")}}
+            **{k: s[k] for k in ("title_ru", "gist", "what", "why", "how", "results", "nuances", "limits", "outcome",
+                                 "practice", "terms")}}
 
 
 # ---------- запись ----------
