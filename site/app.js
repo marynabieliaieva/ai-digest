@@ -80,17 +80,17 @@ function card(it) {
     onclick: () => {
       const on = toggleRead(it.id);
       done.setAttribute("aria-pressed", String(on));
-      wrap.classList.toggle("read", on);
+      box.classList.toggle("read", on);
       if (on) {  // дочитали: сворачиваем и остаёмся у этой карточки
         box.open = false;
         box.querySelector("summary").focus({ preventScroll: true });
-        if (wrap.getBoundingClientRect().top < 0) wrap.scrollIntoView({ block: "start" });
+        box.scrollIntoView({ block: "start" });
       }
     } }, "Прочитано");
   const share = navigator.share && el("button", { type: "button",
     onclick: () => navigator.share({ title: it.title_ru, text: it.gist, url: it.url }).catch(() => {}) }, "Поделиться");
   const authors = it.authors?.length ? it.authors.slice(0, 3).join(", ") + (it.authors.length > 3 ? " и другие" : "") + ". " : "";
-  const box = el("details", {},
+  const box = el("details", { class: "card" + (read.has(it.id) ? " read" : "") },
     el("summary", {},
       el("div", { class: "meta" }, el("span", { class: "ev " + it.evidence }, evName), el("span", {}, it.source_name),
         it.date && el("time", { datetime: it.date }, short(it.date)), el("span", { class: "seen" }, "✓ Прочитано")),
@@ -104,9 +104,8 @@ function card(it) {
       it.terms?.length ? [el("h4", {}, "Термины"), el("dl", {}, it.terms.flatMap(t => [el("dt", {}, t.term), el("dd", {}, t.meaning)]))] : [],
       el("p", { class: "orig" }, evText + " " + (it.note ? `Пометка авторов: ${it.note}. ` : "")
         + (it.basis === "abstract" ? "Пересказ сделан по аннотации. " : "") + authors + "Оригинал: ", el("span", { lang: "en" }, it.title)),
-      el("div", { class: "acts" }, link(it.url, "Открыть оригинал"), share)));
-  const wrap = el("article", { class: "card" + (read.has(it.id) ? " read" : "") }, box, el("div", { class: "acts foot" }, done, save));
-  return wrap;
+      el("div", { class: "acts" }, done, save, link(it.url, "Открыть оригинал"), share)));
+  return box;
 }
 
 function cards(items) {
@@ -156,7 +155,7 @@ async function savedView() {
   const items = [...saved.values()].reverse();
   const redraw = () => box.replaceChildren(...cards(items));
   if (!items.length) return [el("h2", {}, "Сохранённое"),
-    el("p", { class: "empty" }, "В ленте нажмите на сердечко под статьёй — она появится здесь.")];
+    el("p", { class: "empty" }, "Откройте карточку в ленте и нажмите на сердечко в конце — она появится здесь.")];
   redraw();
   return [el("h2", {}, "Сохранённое"), el("p", { class: "sub" }, "Хранится на этом устройстве."),
     el("input", { class: "find", type: "search", placeholder: "Поиск", "aria-label": "Поиск по сохранённому", value: query,
@@ -211,4 +210,15 @@ let ask;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; btn.hidden = false; });
 btn.addEventListener("click", async () => { btn.hidden = true; await ask?.prompt(); });
 addEventListener("appinstalled", () => { btn.hidden = true; });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// ---------- обновление самого приложения ----------
+if ("serviceWorker" in navigator) {
+  const had = Boolean(navigator.serviceWorker.controller);
+  let stale = false;
+  // Перезагружаемся на новую версию, но не посреди чтения открытой статьи.
+  const swap = () => { if (stale && (document.hidden || !document.querySelector(".card[open]"))) { stale = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) { stale = true; swap(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    document.addEventListener("visibilitychange", () => { swap(); if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}

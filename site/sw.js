@@ -1,10 +1,10 @@
 // Сначала сеть, затем сохранённая копия: свежий выпуск виден сразу, без интернета открывается последний прочитанный.
-const NAME = "digest-v4";
+const NAME = "digest-v5";
 const SHELL = ["./", "styles.css", "app.js", "manifest.webmanifest", "icons/icon-192.png",
   "fonts/golos-text-cyrillic-wght-normal.woff2", "fonts/golos-text-latin-wght-normal.woff2",
   "fonts/unbounded-cyrillic-wght-normal.woff2", "fonts/unbounded-latin-wght-normal.woff2",
   "data/index.json", "data/sources.json"];
-self.addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith("digest-") && k !== NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
     const hit = () => c.match(e.request, { ignoreSearch: true });
     if (still) { const h = await hit(); if (h) return h; }
     try {
-      const r = await fetch(e.request, { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(e.request.url, { cache: "no-cache", signal: AbortSignal.timeout(8000) });
       if (r.ok) c.put(e.request, r.clone());
       return r;
     } catch (err) {
