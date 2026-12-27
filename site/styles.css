@@ -37,13 +37,13 @@ h2{font:600 1.375rem/1.3 Unbounded,sans-serif;margin:20px 0 4px;text-wrap:balanc
 .card h3{font:650 1.1875rem/1.35 Golos,sans-serif;margin:0 0 8px;text-wrap:pretty}
 .gist{margin:0}
 .more{color:var(--blue);font-weight:600;margin-top:10px;font-size:.9375rem}
-.card[open] .more span:first-child,.card:not([open]) .more span:last-child{display:none}
+.card [open] .more span:first-child,.card :not([open])>summary .more span:last-child{display:none}
 .seen{display:none;font-weight:600}
-.read .seen{display:inline}
-.read:not([open]){background:var(--seen);color:var(--seenink);box-shadow:inset 0 0 0 1px var(--line)}
-.read:not([open]) :is(h3,.meta,.more,.ev){color:var(--seenink)}
-.read:not([open]) h3{font-weight:500}
-.read:not([open]) .ev{background:none;box-shadow:inset 0 0 0 1px currentColor}
+.read .seen{display:none}
+.read:not(:has([open])){background:var(--seen);color:var(--seenink);box-shadow:inset 0 0 0 1px var(--line)}
+.read:not(:has([open])) :is(h3,.meta,.more,.ev){color:var(--seenink)}
+.read:not(:has([open])) h3{font-weight:500}
+.read:not(:has([open])) .ev{background:none;box-shadow:inset 0 0 0 1px currentColor}
 .body{padding:0 16px 16px}
 .body h4{font:650 1rem/1.4 Golos,sans-serif;margin:18px 0 4px}
 .body p,.body ul,.body dl{margin:0;max-width:66ch}
@@ -57,8 +57,9 @@ dd{margin:0;color:var(--soft)}
 .orig{color:var(--soft);font-size:.9375rem;margin-top:18px!important;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .acts a,.acts button{min-height:44px;display:inline-flex;align-items:center;border-radius:12px;padding:0 16px;border:1px solid var(--line);background:none;text-decoration:none;color:var(--ink);font-weight:500}
+.foot{margin:0;padding:0 16px 16px}
 .acts .done{flex:1 1 auto;justify-content:center;background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:600}
-.acts .done[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+.acts .done[aria-pressed=true]{background:none;border-color:currentColor;color:inherit}
 .acts .done[aria-pressed=true]::before{content:"✓";margin-right:8px}
 .acts .heart{width:52px;padding:0;justify-content:center;color:var(--coral)}
 .heart svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
@@ -76,4 +77,4 @@ dd{margin:0;color:var(--soft)}
 .tabs{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{flex:1;max-width:240px;min-height:60px;display:grid;place-items:center;text-decoration:none;color:var(--soft);font-weight:500;font-size:.9375rem;border-top:3px solid transparent}
 .tabs a[aria-current]{color:var(--ink);font-weight:650;border-top-color:var(--sun)}
-@media(min-width:700px){.card summary,.body{padding-inline:24px}.card summary{padding-top:22px}}
+@media(min-width:700px){.card summary,.body,.foot{padding-inline:24px}.card summary{padding-top:22px}}
