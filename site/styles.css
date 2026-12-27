@@ -52,8 +52,12 @@ dd{margin:0;color:var(--soft)}
 .orig{color:var(--soft);font-size:.9375rem;margin-top:18px!important;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .acts a,.acts button{min-height:44px;display:inline-flex;align-items:center;border-radius:12px;padding:0 16px;border:1px solid var(--line);background:none;text-decoration:none;color:var(--ink);font-weight:500}
-.acts a{background:var(--blue);border-color:var(--blue);color:var(--bg)}
-.acts button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+.acts .done{flex:1 1 auto;justify-content:center;background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:600}
+.acts .done[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+.acts .done[aria-pressed=true]::before{content:"✓";margin-right:8px}
+.acts .heart{width:52px;padding:0;justify-content:center;color:var(--coral)}
+.heart svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.heart[aria-pressed=true] svg{fill:currentColor}
 .empty{color:var(--soft);padding:32px 0;text-align:center}
 .list{list-style:none;margin:8px 0;padding:0}
 .list li{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}

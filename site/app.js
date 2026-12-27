@@ -19,7 +19,11 @@ const store = {
 };
 const read = new Set(store.get("read", []));
 const saved = new Map(Object.entries(store.get("saved", {})));
-const markRead = id => { if (!read.has(id)) { read.add(id); store.set("read", [...read].slice(-3000)); } };
+const toggleRead = id => {
+  read.has(id) ? read.delete(id) : read.add(id);
+  store.set("read", [...read].slice(-3000));
+  return read.has(id);
+};
 const toggleSaved = it => {
   saved.has(it.id) ? saved.delete(it.id) : saved.set(it.id, it);
   store.set("saved", Object.fromEntries(saved));
@@ -63,14 +67,30 @@ function card(it) {
   const [evName, evText] = EVIDENCE[it.evidence] ?? ["Источник", ""];
   const section = (h, body) => body && (!Array.isArray(body) || body.length)
     ? [el("h4", {}, h), Array.isArray(body) ? el("ul", {}, body.map(t => el("li", {}, t))) : el("p", {}, body)] : [];
-  const save = el("button", { type: "button", "aria-pressed": saved.has(it.id) ? "true" : "false",
-    onclick: () => { const on = toggleSaved(it); save.setAttribute("aria-pressed", on); save.textContent = on ? "Сохранено" : "Сохранить"; } },
-    saved.has(it.id) ? "Сохранено" : "Сохранить");
+  const heart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  heart.setAttribute("viewBox", "0 0 24 24");
+  heart.setAttribute("aria-hidden", "true");
+  const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shape.setAttribute("d", "M12 20.5C5.6 15.9 3 12.7 3 9.1 3 6.3 5.2 4.2 7.8 4.2c1.7 0 3.3.9 4.2 2.4.9-1.5 2.5-2.4 4.2-2.4 2.6 0 4.8 2.1 4.8 4.9 0 3.6-2.6 6.8-9 11.4z");
+  heart.append(shape);
+  const save = el("button", { type: "button", class: "heart", "aria-label": "Сохранить", title: "Сохранить",
+    "aria-pressed": String(saved.has(it.id)),
+    onclick: () => save.setAttribute("aria-pressed", String(toggleSaved(it))) }, heart);
+  const done = el("button", { type: "button", class: "done", "aria-pressed": String(read.has(it.id)),
+    onclick: () => {
+      const on = toggleRead(it.id);
+      done.setAttribute("aria-pressed", String(on));
+      box.classList.toggle("read", on);
+      if (on) {  // дочитали: сворачиваем и остаёмся у этой карточки
+        box.open = false;
+        box.querySelector("summary").focus({ preventScroll: true });
+        box.scrollIntoView({ block: "start" });
+      }
+    } }, "Прочитано");
   const share = navigator.share && el("button", { type: "button",
     onclick: () => navigator.share({ title: it.title_ru, text: it.gist, url: it.url }).catch(() => {}) }, "Поделиться");
   const authors = it.authors?.length ? it.authors.slice(0, 3).join(", ") + (it.authors.length > 3 ? " и другие" : "") + ". " : "";
-  const box = el("details", { class: "card" + (read.has(it.id) ? " read" : ""),
-    ontoggle: () => { if (box.open) { markRead(it.id); box.classList.add("read"); } } },
+  const box = el("details", { class: "card" + (read.has(it.id) ? " read" : "") },
     el("summary", {},
       el("div", { class: "meta" }, el("span", { class: "ev " + it.evidence }, evName), el("span", {}, it.source_name),
         it.date && el("time", { datetime: it.date }, short(it.date))),
@@ -84,7 +104,7 @@ function card(it) {
       it.terms?.length ? [el("h4", {}, "Термины"), el("dl", {}, it.terms.flatMap(t => [el("dt", {}, t.term), el("dd", {}, t.meaning)]))] : [],
       el("p", { class: "orig" }, evText + " " + (it.note ? `Пометка авторов: ${it.note}. ` : "")
         + (it.basis === "abstract" ? "Пересказ сделан по аннотации. " : "") + authors + "Оригинал: ", el("span", { lang: "en" }, it.title)),
-      el("div", { class: "acts" }, link(it.url, "Открыть оригинал"), save, share)));
+      el("div", { class: "acts" }, done, save, link(it.url, "Открыть оригинал"), share)));
   return box;
 }
 
@@ -135,7 +155,7 @@ async function savedView() {
   const items = [...saved.values()].reverse();
   const redraw = () => box.replaceChildren(...cards(items));
   if (!items.length) return [el("h2", {}, "Сохранённое"),
-    el("p", { class: "empty" }, "Откройте карточку в ленте и нажмите «Сохранить» — она появится здесь.")];
+    el("p", { class: "empty" }, "Откройте карточку в ленте и нажмите на сердечко в конце — она появится здесь.")];
   redraw();
   return [el("h2", {}, "Сохранённое"), el("p", { class: "sub" }, "Хранится на этом устройстве."),
     el("input", { class: "find", type: "search", placeholder: "Поиск", "aria-label": "Поиск по сохранённому", value: query,
