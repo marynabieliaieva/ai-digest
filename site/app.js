@@ -93,7 +93,7 @@ function card(it) {
   const box = el("details", { class: "card" + (read.has(it.id) ? " read" : "") },
     el("summary", {},
       el("div", { class: "meta" }, el("span", { class: "ev " + it.evidence }, evName), el("span", {}, it.source_name),
-        it.date && el("time", { datetime: it.date }, short(it.date))),
+        it.date && el("time", { datetime: it.date }, short(it.date)), el("span", { class: "seen" }, "✓ Прочитано")),
       el("h3", {}, it.title_ru),
       el("p", { class: "gist" }, it.gist),
       el("div", { class: "more" }, el("span", {}, "Подробнее"), el("span", {}, "Свернуть"))),
