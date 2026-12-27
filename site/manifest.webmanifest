@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Дайджест исследований ИИ",
+  "short_name": "ИИ-дайджест",
+  "description": "Новые исследования об искусственном интеллекте по-русски, каждый день",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7B733",
+  "theme_color": "#1D2F6F",
+  "categories": ["education", "news"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

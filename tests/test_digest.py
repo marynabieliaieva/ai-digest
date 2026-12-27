@@ -1,0 +1,147 @@
+import json
+import os
+import stat
+import sys
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import digest as d  # noqa: E402
+
+RSS = {"id": "x", "name": "X", "evidence": "lab", "kind": "rss", "feed": "https://x.org/feed"}
+FEED = """<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>
+<item><title>Good &amp;amp; new</title><link>https://x.org/a</link><category>Research</category><pubDate>Tue, 22 Dec 2026 14:02:46 +0000</pubDate><description>&lt;p&gt;Text&lt;/p&gt;</description></item>
+<item><title>Ad</title><link>https://x.org/b</link><category>Product</category><pubDate>Tue, 22 Dec 2026 14:02:46 +0000</pubDate></item>
+<item><title>Bad link</title><link>javascript:alert(1)</link></item></channel></rss>"""
+RDF = """<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<item rdf:about="u"><title>Paper</title><link>https://n.com/1</link><dc:date>2026-12-16</dc:date></item></rdf:RDF>"""
+ARXIV = """<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+<entry><id>http://arxiv.org/abs/2612.00001v2</id><published>2026-12-22T10:00:00Z</published><title>LLM agent
+ harness benchmark</title><summary>We test 120 tasks and reach 57.5% success.</summary><author><name>A B</name></author><arxiv:comment>12 pages, accepted at ICLR 2027. Code online</arxiv:comment></entry>
+<entry><id>http://arxiv.org/abs/2612.00002v1</id><published>2026-12-22T10:00:00Z</published><title>Gone</title><summary>This paper has been withdrawn</summary></entry></feed>"""
+LIST = """<nav><a href="/blog">Blog</a></nav><ul>
+<li><a href="/blog/one"><h3>First study of agents</h3></a><p>Dec 10, 2026</p><a href="/blog/one">Read post</a></li>
+<li><a href="/blog/two"><span>Dec 8, 2026</span><span>Second study of agents</span></a></li>
+<li><a href="https://evil.org/blog">x</a></li></ul>"""
+
+
+class Parsing(unittest.TestCase):
+    def test_rss_keeps_only_allowed_categories_and_safe_links(self):
+        got = d.parse_feed(FEED, {**RSS, "categories": ["Research"]})
+        self.assertEqual([(i["url"], i["date"], i["abstract"]) for i in got], [("https://x.org/a", "2026-12-22", "Text")])
+        self.assertEqual(len(d.parse_feed(FEED, RSS)), 2)
+
+    def test_rdf(self):
+        self.assertEqual(d.parse_feed(RDF, RSS)[0]["date"], "2026-12-16")
+
+    def test_arxiv_skips_withdrawn_and_reads_acceptance(self):
+        got = d.parse_arxiv(ARXIV, {**RSS, "id": "arxiv"})
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["url"], "https://arxiv.org/abs/2612.00001")
+        self.assertEqual(got[0]["note"], "accepted at ICLR 2027")
+
+    def test_listing_dates_before_and_after_title(self):
+        got = d.parse_listing(LIST, {**RSS, "feed": "https://x.org/blog", "pattern": r"/blog/[a-z0-9-]+"})
+        self.assertEqual([(i["title"], i["date"]) for i in got],
+                         [("First study of agents", "2026-12-10"), ("Second study of agents", "2026-12-08")])
+
+    def test_entities_are_refused(self):
+        with self.assertRaises(ValueError):
+            d.parse_xml('<!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>')
+
+    def test_date_in_url(self):
+        self.assertEqual(d.date_in_url("https://metr.org/blog/2026-12-22-control/"), "2026-12-22")
+
+
+class Numbers(unittest.TestCase):
+    nums = d.source_numbers("In 2026 we ran 1,240 tasks (57.50%) on 7-8B models, 735 of 861; 20000 calls")
+
+    def test_same_number_in_russian_notation(self):
+        for s in ("1 240 задач", "1240 задач", "57,5%", "735 из 861", "7–8 миллиардов", "20 000 вызовов", "в 3 раза"):
+            self.assertEqual(d.ungrounded(s, self.nums), [], s)
+
+    def test_invented_number_is_caught(self):
+        for s in ("1 250 задач", "58%", "57,6%", "в 12 раз"):
+            self.assertTrue(d.ungrounded(s, self.nums), s)
+
+
+class Freshness(unittest.TestCase):
+    def run_collect(self, seen, rows):
+        with mock.patch.object(d, "fetch_source", return_value=rows):
+            return d.collect([RSS], seen, date(2026, 12, 27))[0]
+
+    def test_old_and_seen_are_dropped(self):
+        rows = [d.item(RSS, f"https://x.org/{n}", f"t{n}", dt, "") for n, dt in enumerate(["2026-12-26", "2026-11-01", "2026-12-25"])]
+        seen = {"items": {rows[2]["id"]: "2026-12-25"}, "sources": {}}
+        self.assertEqual([i["title"] for i in self.run_collect(seen, rows)], ["t0"])
+
+    def test_undated_are_new_only_after_first_meeting(self):
+        a, b = (d.item(RSS, f"https://x.org/{n}", n, None, "") for n in "ab")
+        seen = {"items": {}, "sources": {}}
+        self.assertEqual(self.run_collect(seen, [a]), [])
+        self.assertEqual([i["title"] for i in self.run_collect(seen, [a, b])], ["b"])
+
+    def test_broken_source_does_not_stop_the_day(self):
+        with mock.patch.object(d, "fetch_source", side_effect=RuntimeError("503")):
+            got, health = d.collect([RSS], {"items": {}, "sources": {}}, date(2026, 12, 27))
+        self.assertEqual((got, health["x"]["ok"]), ([], False))
+
+
+FAKE = r'''#!/usr/bin/env python3
+import json, sys
+p = sys.stdin.read(); a = sys.argv
+assert a[a.index("--tools") + 1] == "", "у модели не должно быть инструментов"
+if "picks" in a[a.index("--json-schema") + 1]:
+    o = {"picks": [{"n": 0, "category": "agents", "is_research": True}, {"n": 0, "category": "agents", "is_research": True},
+                   {"n": 99, "category": "agents", "is_research": True}, {"n": 1, "category": "evals", "is_research": False}]}
+else:
+    o = {"is_research": True, "title_ru": "Название", "gist": "Вывод.", "question": "Вопрос.", "method": "120 задач.",
+         "results": ["Успех 57,5%.", "Рост на 999%."], "limits": [], "practice": "Совет.", "terms": []}
+print(json.dumps({"is_error": False, "structured_output": o}))
+'''
+
+
+class WholeRun(unittest.TestCase):
+    def test_day_is_written_and_invented_number_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            (t / "bin").mkdir()
+            c = t / "bin" / "claude"
+            c.write_text(FAKE)
+            c.chmod(c.stat().st_mode | stat.S_IEXEC)
+            data = t / "data"
+            src = [{**RSS, "id": "arxiv", "kind": "arxiv", "cats": ["cs.AI"], "evidence": "preprint"}, RSS]
+            d.save(data / "sources.json", {"active": src})
+            today = d.datetime.now(d.TZ).date().isoformat()
+            fetch = lambda url, **k: (ARXIV.replace("2026-12-22", today) if "api/query" in url
+                                      else "<p>" + "Study of 120 tasks. " * 200 if "/html/" in url
+                                      else FEED.replace("Tue, 22 Dec 2026", d.datetime.now(d.TZ).strftime("%a, %d %b %Y")))
+            env = {"PATH": f"{t/'bin'}:{os.environ['PATH']}", "ANTHROPIC_API_KEY": "x"}
+            with mock.patch.multiple(d, DATA=data, STATE=t / "seen.json", get=fetch), mock.patch.dict(os.environ, env), \
+                    mock.patch.object(d.time, "sleep"), mock.patch.object(sys, "argv", ["digest"]):
+                self.assertEqual(d.main(), 0)
+                day = json.loads((data / "days" / f"{today}.json").read_text())
+                self.assertEqual(len(day["items"]), 1)
+                self.assertEqual(day["items"][0]["results"], ["Успех 57,5%."])
+                self.assertEqual(day["items"][0]["basis"], "full")
+                self.assertEqual(d.main(), 0)  # повторный запуск не создаёт дублей
+                self.assertEqual(len(json.loads((data / "days" / f"{today}.json").read_text())["items"]), 1)
+            self.assertEqual(json.loads((data / "index.json").read_text())["days"][0]["count"], 1)
+
+
+class Shipped(unittest.TestCase):
+    def test_site_data_is_valid(self):
+        src = json.loads((d.DATA / "sources.json").read_text("utf-8"))
+        ids = {s["id"] for s in src["active"]}
+        for p in (d.DATA / "days").glob("*.json"):
+            for i in json.loads(p.read_text("utf-8"))["items"]:
+                self.assertIn(i["source"], ids)
+                self.assertIn(i["category"], d.CATEGORIES)
+                self.assertTrue(i["url"].startswith("https://") and i["results"] and i["gist"])
+
+
+if __name__ == "__main__":
+    unittest.main()

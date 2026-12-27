@@ -1,0 +1,627 @@
+{
+ "active": [
+  {
+   "id": "arxiv",
+   "name": "arXiv",
+   "home": "https://arxiv.org/list/cs.AI/recent",
+   "evidence": "preprint",
+   "kind": "arxiv",
+   "feed": "",
+   "about": "Крупнейший архив научных работ. Рецензии нет, поэтому каждая карточка помечена. Беру разделы об искусственном интеллекте, языке, машинном обучении, разработке ПО, мультиагентных системах и безопасности.",
+   "cats": [
+    "cs.AI",
+    "cs.CL",
+    "cs.LG",
+    "cs.SE",
+    "cs.MA",
+    "cs.CR"
+   ],
+   "course": true
+  },
+  {
+   "id": "natmachintell",
+   "name": "Nature Machine Intelligence",
+   "home": "https://www.nature.com/natmachintell/",
+   "evidence": "peer_reviewed",
+   "kind": "rss",
+   "feed": "https://www.nature.com/natmachintell.rss",
+   "about": "Журнал издательства Nature о машинном интеллекте."
+  },
+  {
+   "id": "jmlr",
+   "name": "Journal of Machine Learning Research",
+   "home": "https://www.jmlr.org/",
+   "evidence": "peer_reviewed",
+   "kind": "rss",
+   "feed": "https://www.jmlr.org/jmlr.xml",
+   "about": "Журнал о машинном обучении с открытым доступом."
+  },
+  {
+   "id": "acl",
+   "name": "ACL Anthology",
+   "home": "https://aclanthology.org/",
+   "evidence": "peer_reviewed",
+   "kind": "rss",
+   "feed": "https://aclanthology.org/papers/index.xml",
+   "about": "Труды конференций по обработке языка (Association for Computational Linguistics)."
+  },
+  {
+   "id": "metr",
+   "name": "METR",
+   "home": "https://metr.org/",
+   "evidence": "institute",
+   "kind": "rss",
+   "feed": "https://metr.org/feed.xml",
+   "about": "Измеряет, какие задачи модели выполняют сами. Есть в курсе.",
+   "course": true
+  },
+  {
+   "id": "aisi",
+   "name": "AI Security Institute (Великобритания)",
+   "home": "https://www.aisi.gov.uk/blog",
+   "evidence": "institute",
+   "kind": "html",
+   "feed": "https://www.aisi.gov.uk/blog",
+   "about": "Государственный институт, испытывает передовые модели до и после выпуска.",
+   "pattern": "/blog/[a-z0-9-]+"
+  },
+  {
+   "id": "nist",
+   "name": "NIST",
+   "home": "https://www.nist.gov/artificial-intelligence",
+   "evidence": "standard",
+   "kind": "rss",
+   "feed": "https://www.nist.gov/news-events/information%20technology/rss.xml",
+   "about": "Национальный институт стандартов и технологий США. Беру только стандарты и измерения об искусственном интеллекте."
+  },
+  {
+   "id": "mcp",
+   "name": "Спецификация Model Context Protocol",
+   "home": "https://blog.modelcontextprotocol.io/",
+   "evidence": "standard",
+   "kind": "rss",
+   "feed": "https://blog.modelcontextprotocol.io/index.xml",
+   "about": "Официальные выпуски протокола, по которому агенты подключают инструменты. Есть в курсе.",
+   "course": true
+  },
+  {
+   "id": "anthropic",
+   "name": "Anthropic Research",
+   "home": "https://www.anthropic.com/research",
+   "evidence": "lab",
+   "kind": "html",
+   "feed": "https://www.anthropic.com/research",
+   "about": "Исследования лаборатории, которая делает Claude. Есть в курсе.",
+   "pattern": "/(research|institute)/(?!team)[a-z0-9-]+",
+   "course": true
+  },
+  {
+   "id": "anthropic-eng",
+   "name": "Anthropic Engineering",
+   "home": "https://www.anthropic.com/engineering",
+   "evidence": "lab",
+   "kind": "html",
+   "feed": "https://www.anthropic.com/engineering",
+   "about": "Инженерные отчёты об агентах и обвязке. Есть в курсе.",
+   "pattern": "/(engineering|research)/(?!team)[a-z0-9-]+",
+   "course": true
+  },
+  {
+   "id": "openai",
+   "name": "OpenAI Research",
+   "home": "https://openai.com/research/",
+   "evidence": "lab",
+   "kind": "rss",
+   "feed": "https://openai.com/news/rss.xml",
+   "about": "Из новостной ленты беру только разделы «исследования», «публикации» и «безопасность». Есть в курсе.",
+   "categories": [
+    "Research",
+    "Safety and Alignment",
+    "Publication"
+   ],
+   "course": true
+  },
+  {
+   "id": "deepmind",
+   "name": "Google DeepMind",
+   "home": "https://deepmind.google/blog/",
+   "evidence": "lab",
+   "kind": "rss",
+   "feed": "https://deepmind.google/blog/rss.xml",
+   "about": "Исследовательская лаборатория Google. Анонсы продуктов отсеиваются."
+  },
+  {
+   "id": "google",
+   "name": "Google Research",
+   "home": "https://research.google/blog/",
+   "evidence": "lab",
+   "kind": "rss",
+   "feed": "https://research.google/blog/rss/",
+   "about": "Исследовательское подразделение Google."
+  },
+  {
+   "id": "microsoft",
+   "name": "Microsoft Research",
+   "home": "https://www.microsoft.com/en-us/research/blog/",
+   "evidence": "lab",
+   "kind": "rss",
+   "feed": "https://www.microsoft.com/en-us/research/feed/",
+   "about": "Исследовательское подразделение Microsoft."
+  },
+  {
+   "id": "apple",
+   "name": "Apple Machine Learning Research",
+   "home": "https://machinelearning.apple.com/",
+   "evidence": "lab",
+   "kind": "rss",
+   "feed": "https://machinelearning.apple.com/rss.xml",
+   "about": "Научные работы Apple о машинном обучении."
+  },
+  {
+   "id": "bair",
+   "name": "Berkeley AI Research",
+   "home": "https://bair.berkeley.edu/blog/",
+   "evidence": "lab",
+   "kind": "rss",
+   "feed": "https://bair.berkeley.edu/blog/feed.xml",
+   "about": "Лаборатория искусственного интеллекта Калифорнийского университета в Беркли."
+  }
+ ],
+ "course_papers": [
+  {
+   "title": "How AI Impacts Skill Formation (исследование Anthropic о навыках)",
+   "url": "https://arxiv.org/abs/2601.20245",
+   "lesson": "L01"
+  },
+  {
+   "title": "Влияние context-файлов на агентов (ETH Zurich)",
+   "url": "https://arxiv.org/abs/2602.11988",
+   "lesson": "L02"
+  },
+  {
+   "title": "Lulla et al.: влияние AGENTS.md на работу агента",
+   "url": "https://arxiv.org/abs/2601.20404",
+   "lesson": "L02"
+  },
+  {
+   "title": "SkillsBench: помогают ли скиллы",
+   "url": "https://arxiv.org/abs/2602.12670",
+   "lesson": "L02"
+  },
+  {
+   "title": "Насколько сканеры завышают долю вредных скиллов",
+   "url": "https://arxiv.org/abs/2603.16572",
+   "lesson": "L02"
+  },
+  {
+   "title": "Liu et al.: вредоносные скиллы, USENIX Security 2026",
+   "url": "https://www.usenix.org/conference/usenixsecurity26/presentation/liu-yi",
+   "lesson": "L02"
+  },
+  {
+   "title": "Lost in the Middle",
+   "url": "https://arxiv.org/abs/2307.03172",
+   "lesson": "L03"
+  },
+  {
+   "title": "OWASP Top 10 for Agentic Applications",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+   "lesson": "L03"
+  },
+  {
+   "title": "AIVSS: оценка уязвимостей ИИ",
+   "url": "https://aivss.owasp.org/",
+   "lesson": "L03"
+  },
+  {
+   "title": "MCP Tool Descriptions Are Smelly",
+   "url": "https://arxiv.org/abs/2602.14878",
+   "lesson": "L04"
+  },
+  {
+   "title": "How are AI agents used?",
+   "url": "https://arxiv.org/abs/2603.23802",
+   "lesson": "L04"
+  },
+  {
+   "title": "Авторизация в реальных MCP-серверах",
+   "url": "https://arxiv.org/abs/2605.22333",
+   "lesson": "L04"
+  },
+  {
+   "title": "OWASP MCP Security Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html",
+   "lesson": "L04"
+  },
+  {
+   "title": "Spec Kit Agents: эффект контекстных хуков",
+   "url": "https://arxiv.org/abs/2604.05278",
+   "lesson": "L05"
+  },
+  {
+   "title": "METR: опыт с 16 разработчиками открытого кода",
+   "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+   "lesson": "L05"
+  },
+  {
+   "title": "METR: обновление оценки ускорения",
+   "url": "https://metr.org/blog/2026-02-24-uplift-update/",
+   "lesson": "L05"
+  },
+  {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "lesson": "L06"
+  },
+  {
+   "title": "Harness design for long-running apps",
+   "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+   "lesson": "L06"
+  },
+  {
+   "title": "Harness engineering (OpenAI)",
+   "url": "https://openai.com/index/harness-engineering/",
+   "lesson": "L06"
+  },
+  {
+   "title": "CooperBench: агенты в паре и поодиночке",
+   "url": "https://arxiv.org/abs/2601.13295",
+   "lesson": "L07"
+  },
+  {
+   "title": "Building a C compiler with parallel Claudes",
+   "url": "https://www.anthropic.com/engineering/building-c-compiler",
+   "lesson": "L03, L07"
+  },
+  {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+   "lesson": "L03, L07"
+  },
+  {
+   "title": "Effective context engineering for AI agents",
+   "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "lesson": "L07"
+  },
+  {
+   "title": "Building Effective Agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "lesson": "L00"
+  },
+  {
+   "title": "Advanced tool use",
+   "url": "https://www.anthropic.com/engineering/advanced-tool-use",
+   "lesson": "L04"
+  },
+  {
+   "title": "Code execution with MCP",
+   "url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
+   "lesson": "L04"
+  },
+  {
+   "title": "Спецификация MCP 2026-07-28",
+   "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/",
+   "lesson": "L00, L04"
+  }
+ ],
+ "excluded": [
+  {
+   "name": "Addy Osmani",
+   "url": "https://addyosmani.com/blog/",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L00"
+  },
+  {
+   "name": "Beyond Vibe Coding (Addy Osmani)",
+   "url": "https://beyond.addy.ie/2026-trends/",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L00"
+  },
+  {
+   "name": "Simon Willison",
+   "url": "https://simonwillison.net/",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L00, L03"
+  },
+  {
+   "name": "Martin Fowler",
+   "url": "https://martinfowler.com/articles/exploring-gen-ai.html",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L00, L05, L06"
+  },
+  {
+   "name": "Hamel Husain",
+   "url": "https://hamel.dev/blog/posts/evals-faq/",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L00, L06"
+  },
+  {
+   "name": "Eric Holmes",
+   "url": "https://ejholmes.github.io/2026/02/28/mcp-is-dead-long-live-the-cli.html",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L00"
+  },
+  {
+   "name": "Boris Cherny: как я работаю с Claude Code",
+   "url": "https://howborisusesclaudecode.com/",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L00"
+  },
+  {
+   "name": "Marc Brooker",
+   "url": "https://brooker.co.za/blog/2026/04/09/waterfall-vs-spec.html",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L05"
+  },
+  {
+   "name": "Drew Breunig",
+   "url": "https://www.dbreunig.com/2026/03/04/the-spec-driven-development-triangle.html",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L05"
+  },
+  {
+   "name": "Richard Seroter",
+   "url": "https://seroter.com/2026/03/16/my-custom-agent-used-87-fewer-tokens-when-i-gave-it-skills-for-its-mcp-tools/",
+   "reason": "Один личный эксперимент без повторов",
+   "lesson": "L04"
+  },
+  {
+   "name": "Medium: пересказ исследования о навыках",
+   "url": "https://medium.com/@guruprasad.kb/anthropic-says-ai-is-hurting-developer-skills-in-its-new-paper-95067de1023d",
+   "reason": "Новости и пересказ",
+   "lesson": "L01"
+  },
+  {
+   "name": "DEV Community",
+   "url": "https://dev.to/debs_obrien/i-used-skill-creator-v2-to-improve-one-of-my-agent-skills-in-vs-code-fhd",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L02"
+  },
+  {
+   "name": "O’Reilly Radar",
+   "url": "https://oreilly.com/radar/agent-skills-work-but-the-research-shows-most-teams-are-building-them-wrong",
+   "reason": "Новости и пересказ",
+   "lesson": "L02"
+  },
+  {
+   "name": "TechRepublic",
+   "url": "https://www.techrepublic.com/article/news-anthropic-agent-skills-foundation-handover/",
+   "reason": "Новости и пересказ",
+   "lesson": "L02"
+  },
+  {
+   "name": "TechCrunch",
+   "url": "https://techcrunch.com/2026/05/19/google-launches-antigravity-2-0-with-an-updated-desktop-app-and-cli-tool/",
+   "reason": "Новости и пересказ",
+   "lesson": "L05"
+  },
+  {
+   "name": "The Pragmatic Engineer",
+   "url": "https://www.youtube.com/watch?v=9oNvKMd7xJo",
+   "reason": "Интервью",
+   "lesson": "L00, L05–L07"
+  },
+  {
+   "name": "Andrej Karpathy: Software 3.0",
+   "url": "https://www.youtube.com/watch?v=uOl1o1Ddaw0",
+   "reason": "Выступление с прогнозами",
+   "lesson": "L00"
+  },
+  {
+   "name": "SE Radio",
+   "url": "https://se-radio.net/?p=9344",
+   "reason": "Подкаст",
+   "lesson": "L05"
+  },
+  {
+   "name": "Thoughtworks Technology Radar",
+   "url": "https://www.thoughtworks.com/radar/tools/openspec",
+   "reason": "Экспертные оценки без измерений",
+   "lesson": "L05"
+  },
+  {
+   "name": "AI інженер, Telegram",
+   "url": "https://t.me/aiengineerua",
+   "reason": "Мнение и личный опыт автора",
+   "lesson": "L06"
+  },
+  {
+   "name": "Faros AI",
+   "url": "https://www.faros.ai/blog/ai-speed-trap-takeaways",
+   "reason": "Данные продавца инструментов, метод независимо не проверен",
+   "lesson": "L00, L01, L03, L05"
+  },
+  {
+   "name": "Sonar",
+   "url": "https://www.sonarsource.com/blog/state-of-code-developer-survey-report-the-current-reality-of-ai-coding/",
+   "reason": "Данные продавца инструментов, метод независимо не проверен",
+   "lesson": "L05"
+  },
+  {
+   "name": "Snyk",
+   "url": "https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/",
+   "reason": "Данные продавца инструментов, метод независимо не проверен",
+   "lesson": "L02, L08"
+  },
+  {
+   "name": "Cloud Security Alliance Labs",
+   "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-mcp-security-crisis-20260504-csa-styled/",
+   "reason": "Аналитическая заметка, не измерение",
+   "lesson": "L00"
+  },
+  {
+   "name": "OpenSSF",
+   "url": "https://openssf.org/blog/2026/06/10/mini-shai-hulud-where-slsas-boundaries-fall/",
+   "reason": "Разбор инцидента, не исследование",
+   "lesson": "L08"
+  },
+  {
+   "name": "Cloudflare",
+   "url": "https://blog.cloudflare.com/ai-code-review/",
+   "reason": "История одной компании без контрольного сравнения",
+   "lesson": "L03, L04, L06"
+  },
+  {
+   "name": "Spotify Engineering",
+   "url": "https://engineering.atspotify.com/2025/11/spotifys-background-coding-agent-part-1",
+   "reason": "История одной компании без контрольного сравнения",
+   "lesson": "L07"
+  },
+  {
+   "name": "Asana",
+   "url": "https://asana.com/inside-asana/spec-driven-development",
+   "reason": "История одной компании без контрольного сравнения",
+   "lesson": "L05"
+  },
+  {
+   "name": "AutoScout24",
+   "url": "https://tech.autoscout24.com/blog/posts/designing-a-coding-agent-skills-marketplace/",
+   "reason": "История одной компании без контрольного сравнения",
+   "lesson": "L08"
+  },
+  {
+   "name": "Bun: перенос на Rust",
+   "url": "https://bun.com/blog/bun-in-rust",
+   "reason": "История одной компании без контрольного сравнения",
+   "lesson": "L00"
+  },
+  {
+   "name": "AWS Open Source",
+   "url": "https://aws.amazon.com/blogs/opensource/governing-ai-assets-at-scale-with-mcp-gateway-and-registry/",
+   "reason": "Описание продукта",
+   "lesson": "L08"
+  },
+  {
+   "name": "Cursor: Dynamic context discovery",
+   "url": "https://cursor.com/blog/dynamic-context-discovery",
+   "reason": "Данные продавца инструментов, метод независимо не проверен",
+   "lesson": "L04"
+  },
+  {
+   "name": "Google Developers Blog",
+   "url": "https://developers.googleblog.com/evolving-spec-driven-development-conductor-now-supports-antigravity/",
+   "reason": "Анонс продукта",
+   "lesson": "L05"
+  },
+  {
+   "name": "Red Hat Developer",
+   "url": "https://developers.redhat.com/articles/2026/07/27/standardize-project-context-agentsmd-and-agent-skills",
+   "reason": "Обучающая статья",
+   "lesson": "L05"
+  },
+  {
+   "name": "OpenTelemetry",
+   "url": "https://opentelemetry.io/blog/2026/genai-observability/",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L07"
+  },
+  {
+   "name": "Документация Claude Code",
+   "url": "https://code.claude.com/docs/en/best-practices",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L00–L08"
+  },
+  {
+   "name": "Документация Cursor",
+   "url": "https://cursor.com/docs/rules",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L00"
+  },
+  {
+   "name": "Документация Codex",
+   "url": "https://developers.openai.com/codex/changelog",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L04"
+  },
+  {
+   "name": "Документация Antigravity",
+   "url": "https://antigravity.google/docs/mcp/",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L04"
+  },
+  {
+   "name": "Документация Kiro",
+   "url": "https://kiro.dev/docs/specs/feature-specs/",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L05"
+  },
+  {
+   "name": "Документация Stryker",
+   "url": "https://stryker-mutator.io/docs/",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L00"
+  },
+  {
+   "name": "Документация Git",
+   "url": "https://git-scm.com/docs/git-worktree",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L07"
+  },
+  {
+   "name": "Docker MCP Catalog",
+   "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/catalog/",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L08"
+  },
+  {
+   "name": "Agent Skills",
+   "url": "https://agentskills.io/home",
+   "reason": "Справочная документация, не исследование",
+   "lesson": "L02, L08"
+  },
+  {
+   "name": "Patterns.dev",
+   "url": "https://www.patterns.dev/",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L00"
+  },
+  {
+   "name": "Anthropic Skills",
+   "url": "https://github.com/anthropics/skills",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L00, L06"
+  },
+  {
+   "name": "GitHub Spec Kit",
+   "url": "https://github.com/github/spec-kit",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L00, L05"
+  },
+  {
+   "name": "OpenSpec",
+   "url": "https://github.com/Fission-AI/OpenSpec",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L05"
+  },
+  {
+   "name": "Superpowers",
+   "url": "https://github.com/obra/superpowers",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L08"
+  },
+  {
+   "name": "oh-my-claudecode",
+   "url": "https://github.com/Yeachan-Heo/oh-my-claudecode",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L03"
+  },
+  {
+   "name": "GitHub MCP Server",
+   "url": "https://github.com/github/github-mcp-server",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L04"
+  },
+  {
+   "name": "Microsoft Conductor",
+   "url": "https://github.com/microsoft/conductor",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L00"
+  },
+  {
+   "name": "skills.sh, skillstore.io, claudemarketplaces.com",
+   "url": "https://skills.sh",
+   "reason": "Код или каталог инструмента, не публикация",
+   "lesson": "L02"
+  }
+ ]
+}
