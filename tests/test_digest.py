@@ -95,8 +95,8 @@ import json, sys
 p = sys.stdin.read(); a = sys.argv
 assert a[a.index("--tools") + 1] == "", "у модели не должно быть инструментов"
 if "picks" in a[a.index("--json-schema") + 1]:
-    o = {"picks": [{"n": 0, "category": "agents", "is_research": True}, {"n": 0, "category": "agents", "is_research": True},
-                   {"n": 99, "category": "agents", "is_research": True}, {"n": 1, "category": "evals", "is_research": False}]}
+    o = {"picks": [{"n": 2, "category": "agents", "is_research": True}, {"n": 2, "category": "agents", "is_research": True},
+                   {"n": 99, "category": "agents", "is_research": True}, {"n": 0, "category": "evals", "is_research": False}]}
 else:
     o = {"is_research": True, "title_ru": "Название", "gist": "Вывод.", "what": "Что.", "why": "Зачем.", "how": ["120 задач.", "888 задач."],
          "results": [{"head": "Успех", "text": "57,5%."}, {"head": "Рост", "text": "На 999%."}], "nuances": ["Хуже на 777%."],
@@ -133,6 +133,30 @@ class WholeRun(unittest.TestCase):
                 self.assertEqual(d.main(), 0)  # повторный запуск не создаёт дублей
                 self.assertEqual(len(json.loads((data / "days" / f"{today}.json").read_text())["items"]), 1)
             self.assertEqual(json.loads((data / "index.json").read_text())["days"][0]["count"], 1)
+
+
+class NoLimit(unittest.TestCase):
+    def cands(self, n):
+        return [d.item(RSS, f"https://x.org/{k}", f"t{k}", "2026-12-26", "") for k in range(n)]
+
+    def test_every_suitable_item_is_taken(self):
+        def fake(prompt, schema, model):
+            return {"picks": [{"n": k, "category": "agents", "is_research": True} for k in range(prompt.count("</источник>"))]}
+        with mock.patch.object(d, "ask", side_effect=fake):
+            got, judged, failed = d.pick(self.cands(95), "m")
+        self.assertEqual((len({g["id"] for g in got}), len(judged), failed), (95, 95, 0))
+
+    def test_unfinished_items_come_back_tomorrow(self):
+        c, seen = self.cands(30), {"items": {}}
+        ok = {i["id"] for i in c[:5]}
+
+        def fake(it, model):
+            if it["id"] in ok:
+                return it
+            raise RuntimeError("limit")
+        with mock.patch.object(d, "summarize", side_effect=fake):
+            done, missed = d.summarize_all(c, "m", seen, date(2026, 12, 27))
+        self.assertEqual((len(done), missed, set(seen["items"])), (5, 25, ok))
 
 
 class Shipped(unittest.TestCase):
