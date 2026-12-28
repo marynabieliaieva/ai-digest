@@ -1,10 +1,79 @@
 {
- "updated": "2026-12-27T13:05:53+00:00",
+ "updated": "2026-12-28T15:13:09+00:00",
  "days": [
+  {
+   "day": "2026-12-28",
+   "count": 151
+  },
   {
    "day": "2026-12-27",
    "count": 8
   }
  ],
- "health": {}
+ "health": {
+  "arxiv": {
+   "ok": true,
+   "found": 745
+  },
+  "natmachintell": {
+   "ok": false,
+   "error": "https://www.nature.com/natmachintell.rss: HTTP Error 503: Backend is unhealthy"
+  },
+  "jmlr": {
+   "ok": true,
+   "found": 291
+  },
+  "acl": {
+   "ok": true,
+   "found": 1215
+  },
+  "metr": {
+   "ok": true,
+   "found": 118
+  },
+  "aisi": {
+   "ok": true,
+   "found": 100
+  },
+  "nist": {
+   "ok": true,
+   "found": 40
+  },
+  "mcp": {
+   "ok": true,
+   "found": 31
+  },
+  "anthropic": {
+   "ok": true,
+   "found": 22
+  },
+  "anthropic-eng": {
+   "ok": true,
+   "found": 23
+  },
+  "openai": {
+   "ok": true,
+   "found": 323
+  },
+  "deepmind": {
+   "ok": true,
+   "found": 100
+  },
+  "google": {
+   "ok": true,
+   "found": 100
+  },
+  "microsoft": {
+   "ok": true,
+   "found": 10
+  },
+  "apple": {
+   "ok": true,
+   "found": 10
+  },
+  "bair": {
+   "ok": true,
+   "found": 10
+  }
+ }
 }
