@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-28T15:13:09+00:00",
+ "updated": "2026-12-29T14:19:01+00:00",
  "days": [
+  {
+   "day": "2026-12-29",
+   "count": 125
+  },
   {
    "day": "2026-12-28",
    "count": 151
@@ -13,7 +17,7 @@
  "health": {
   "arxiv": {
    "ok": true,
-   "found": 745
+   "found": 734
   },
   "natmachintell": {
    "ok": false,
