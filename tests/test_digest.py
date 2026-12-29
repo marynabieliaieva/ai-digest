@@ -1,10 +1,10 @@
 import json
 import os
-import stat
 import sys
 import tempfile
 import unittest
 from datetime import date
+from io import BytesIO
 from pathlib import Path
 from unittest import mock
 
@@ -90,29 +90,57 @@ class Freshness(unittest.TestCase):
         self.assertEqual((got, health["x"]["ok"]), ([], False))
 
 
-FAKE = r'''#!/usr/bin/env python3
-import json, sys
-p = sys.stdin.read(); a = sys.argv
-assert a[a.index("--tools") + 1] == "", "у модели не должно быть инструментов"
-if "picks" in a[a.index("--json-schema") + 1]:
-    o = {"picks": [{"n": 2, "category": "agents", "is_research": True}, {"n": 2, "category": "agents", "is_research": True},
-                   {"n": 99, "category": "agents", "is_research": True}, {"n": 0, "category": "evals", "is_research": False}]}
-else:
-    o = {"is_research": True, "title_ru": "Название", "gist": "Вывод.", "what": "Что.", "why": "Зачем.", "how": ["120 задач.", "888 задач."],
-         "results": [{"head": "Успех", "text": "57,5%."}, {"head": "Рост", "text": "На 999%."}], "nuances": ["Хуже на 777%."],
-         "limits": [], "outcome": "Итог.", "practice": "Совет.", "terms": []}
-print(json.dumps({"is_error": False, "structured_output": o}))
-'''
+def reply(content, finish="stop"):
+    return BytesIO(json.dumps({"usage": {"cost": 0.01}, "choices": [
+        {"finish_reason": finish, "message": {"content": content}}]}).encode())
+
+
+class Ask(unittest.TestCase):
+    schema = {"type": "object", "required": ["a"], "properties": {
+        "a": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "object", "properties": {}}}}}
+
+    def run_ask(self, *answers):
+        with mock.patch.object(d.urllib.request, "urlopen", side_effect=answers) as u, mock.patch.object(d.time, "sleep"), \
+                mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "x"}):
+            try:
+                return d.ask("p", self.schema, "m/m"), u.call_count
+            except RuntimeError as e:
+                return str(e), u.call_count
+
+    def test_bad_answers_are_retried(self):
+        self.assertEqual(self.run_ask(reply('{"a": [1'), reply('{"a": []}'), reply('{"a": [1, 2, 3]}')), ({"a": [1, 2]}, 3))
+        self.assertEqual(self.run_ask(reply('{"a": [1]}', "length"), TimeoutError(), reply('{"a": [1]}')), ({"a": [1]}, 3))
+
+    def test_no_money_is_not_retried(self):
+        err, calls = self.run_ask(d.urllib.error.HTTPError("u", 402, "x", {}, BytesIO(b"Insufficient credits")))
+        self.assertIn("402 Insufficient credits", err)
+        self.assertEqual(calls, 1)
+
+    def test_schema_fits_every_provider(self):
+        s = json.dumps(d.portable(d.SUMMARY_SCHEMA))
+        self.assertNotIn("Items", s)
+        self.assertEqual(s.count('"type": "object"'), s.count('"additionalProperties": false'))
+
+
+def fake_model(req, timeout):
+    """Вместо OpenRouter: проверяет запрос и отвечает заготовкой."""
+    assert req.full_url == d.OPENROUTER and req.get_header("Authorization") == "Bearer x"
+    q = json.loads(req.data)
+    assert "tools" not in q, "у модели не должно быть инструментов"
+    if "picks" in q["response_format"]["json_schema"]["schema"]["properties"]:
+        o = {"picks": [{"n": 2, "category": "agents", "is_research": True}, {"n": 2, "category": "agents", "is_research": True},
+                       {"n": 99, "category": "agents", "is_research": True}, {"n": 0, "category": "evals", "is_research": False}]}
+    else:
+        o = {"is_research": True, "title_ru": "Название", "gist": "Вывод.", "what": "Что.", "why": "Зачем.", "how": ["120 задач.", "888 задач."],
+             "results": [{"head": "Успех", "text": "57,5%."}, {"head": "Рост", "text": "На 999%."}], "nuances": ["Хуже на 777%."],
+             "limits": [], "outcome": "Итог.", "practice": "Совет.", "terms": []}
+    return reply(json.dumps(o))
 
 
 class WholeRun(unittest.TestCase):
     def test_day_is_written_and_invented_number_removed(self):
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
-            (t / "bin").mkdir()
-            c = t / "bin" / "claude"
-            c.write_text(FAKE)
-            c.chmod(c.stat().st_mode | stat.S_IEXEC)
             data = t / "data"
             src = [{**RSS, "id": "arxiv", "kind": "arxiv", "cats": ["cs.AI"], "evidence": "preprint"}, RSS]
             d.save(data / "sources.json", {"active": src})
@@ -120,9 +148,10 @@ class WholeRun(unittest.TestCase):
             fetch = lambda url, **k: (ARXIV.replace("2026-12-22", today) if "api/query" in url
                                       else "<p>" + "Study of 120 tasks. " * 200 if "/html/" in url
                                       else FEED.replace("Tue, 22 Dec 2026", d.datetime.now(d.TZ).strftime("%a, %d %b %Y")))
-            env = {"PATH": f"{t/'bin'}:{os.environ['PATH']}", "ANTHROPIC_API_KEY": "x"}
+            env = {"OPENROUTER_API_KEY": "x"}
             with mock.patch.multiple(d, DATA=data, STATE=t / "seen.json", get=fetch), mock.patch.dict(os.environ, env), \
-                    mock.patch.object(d.time, "sleep"), mock.patch.object(sys, "argv", ["digest"]):
+                    mock.patch.object(d.time, "sleep"), mock.patch.object(sys, "argv", ["digest"]), \
+                    mock.patch.object(d.urllib.request, "urlopen", fake_model):
                 self.assertEqual(d.main(), 0)
                 day = json.loads((data / "days" / f"{today}.json").read_text())
                 self.assertEqual(len(day["items"]), 1)

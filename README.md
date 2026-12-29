@@ -5,9 +5,7 @@
 ## Что включить один раз
 
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-2. **Settings → Secrets and variables → Actions → New repository secret.** Нужен один из двух секретов:
-   - `CLAUDE_CODE_OAUTH_TOKEN` — работает от подписки Claude. Получить: выполнить на компьютере `claude setup-token`. Действует год.
-   - `ANTHROPIC_API_KEY` — ключ из консоли Anthropic, оплата по расходу. Если заданы оба, используется этот.
+2. **Settings → Secrets and variables → Actions → New repository secret.** Имя `OPENROUTER_API_KEY`, значение — обычный ключ со страницы https://openrouter.ai/settings/keys. Баланс пополняется на https://openrouter.ai/settings/credits. Поставьте ключу лимит расхода.
 3. **Actions → Дайджест → Run workflow** — первый запуск вручную. Дальше выпуск выходит сам около 6:37 по Праге (летом 7:37).
 
 ## Как отбираются публикации
@@ -20,7 +18,7 @@
 ## Настройка
 
 - Добавить источник: новая запись в `active` (`kind`: `rss` или `html`).
-- Сменить модель: переменная репозитория `DIGEST_MODEL` (по умолчанию `sonnet`).
+- Сменить модель: переменная репозитория `DIGEST_MODEL`, полное имя с сайта OpenRouter (по умолчанию `anthropic/claude-haiku-5.5`). Модель должна поддерживать structured outputs. Сколько потрачено, написано в последней строке журнала запуска.
 - Проверить сбор без модели: `python scripts/digest.py --dry-run`.
 - Тесты: `python -m unittest discover -s tests`.
 
