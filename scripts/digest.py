@@ -52,7 +52,7 @@ KEYWORDS = {
         "retrieval", "memory", "inference"],
 }
 OPENROUTER = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = "@preset/digest"  # сама модель выбирается на https://openrouter.ai/settings/presets
+MODEL = "@preset/default"  # сама модель выбирается на https://openrouter.ai/settings/presets
 MAX_TOKENS = 16_000    # потолок одного ответа вместе с размышлениями
 COSTS: list[float] = []  # цена каждого запроса в долларах
 USED: set[str] = set()   # какие модели ответили на самом деле
