@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-29T14:19:01+00:00",
+ "updated": "2026-12-29T23:01:11+00:00",
  "days": [
   {
    "day": "2026-12-29",
-   "count": 125
+   "count": 342
   },
   {
    "day": "2026-12-28",
@@ -20,8 +20,8 @@
    "found": 734
   },
   "natmachintell": {
-   "ok": false,
-   "error": "https://www.nature.com/natmachintell.rss: HTTP Error 503: Backend is unhealthy"
+   "ok": true,
+   "found": 8
   },
   "jmlr": {
    "ok": true,
