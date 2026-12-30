@@ -165,6 +165,31 @@ class WholeRun(unittest.TestCase):
             self.assertEqual(json.loads((data / "index.json").read_text())["days"][0]["count"], 1)
 
 
+class Memory(unittest.TestCase):
+    long = "A randomised trial of something with a long title"
+
+    def test_known_title_is_not_read_again(self):
+        c = lambda i, t: {"id": i, "title": t}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(d, "DATA", Path(tmp)):
+            d.save(Path(tmp) / "days" / "2026-12-01.json", {"day": "x", "items": [c("a", self.long), c("b", "Heart failure")]})
+            seen = {"items": {}}
+            got = d.drop_known([c("1", self.long.upper() + "."), c("2", "Heart failure"), c("3", self.long + " two"),
+                                c("4", self.long + " two")], seen, "2026-12-30")
+        self.assertEqual(([i["id"] for i in got], set(seen["items"])), (["2", "3"], {"1", "4"}))
+
+    def test_crash_keeps_what_was_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            cands = [{"id": str(n), "title": f"{self.long} {n}"} for n in (1, 2)]
+            with mock.patch.multiple(d, DATA=t, STATE=t / "seen.json", WORKERS=1,
+                                     summarize=mock.Mock(side_effect=[cands[0], KeyboardInterrupt])), \
+                    self.assertRaises(KeyboardInterrupt):
+                d.summarize_all(cands, "m", {"items": {}}, date(2026, 12, 30))
+            seen = json.loads((t / "seen.json").read_text("utf-8"))["items"]
+            day = json.loads(next((t / "days").glob("*.json")).read_text("utf-8"))["items"]
+        self.assertEqual(([i["id"] for i in day], "1" in seen, "2" in seen), (["1"], True, False))
+
+
 class NoLimit(unittest.TestCase):
     def cands(self, n):
         return [d.item(RSS, f"https://x.org/{k}", f"t{k}", "2026-12-26", "") for k in range(n)]
@@ -184,7 +209,7 @@ class NoLimit(unittest.TestCase):
             if it["id"] in ok:
                 return it
             raise RuntimeError("limit")
-        with mock.patch.object(d, "summarize", side_effect=fake):
+        with mock.patch.object(d, "summarize", side_effect=fake), mock.patch.object(d, "checkpoint"):
             done, missed = d.summarize_all(c, "m", seen, date(2026, 12, 27))
         self.assertEqual((len(done), missed, set(seen["items"])), (5, 25, ok))
 

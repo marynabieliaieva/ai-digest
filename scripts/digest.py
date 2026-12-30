@@ -589,9 +589,36 @@ def rebuild_index(health: dict | None) -> None:
                                "days": days, "health": health if health is not None else prev.get("health", {})})
 
 
+def title_key(title: str) -> str:
+    """Одна работа в двух местах узнаётся по названию. Короткие («Heart failure») бывают у разных работ, их не сравниваем."""
+    key = re.sub(r"\W+", "", title.lower())
+    return key if len(key) >= 30 else ""
+
+
+def drop_known(cands: list[dict], seen: dict, day: str) -> list[dict]:
+    """Убирает то, что уже выходило карточкой или стоит в списке дважды под разными адресами."""
+    known = {title_key(i["title"]) for p in (DATA / "days").glob("*.json") for i in load(p, {"items": []})["items"]}
+    out = []
+    for c in cands:
+        key = title_key(c["title"])
+        if key and key in known:
+            seen["items"][c["id"]] = day
+        else:
+            known.add(key)
+            out.append(c)
+    return out
+
+
+def checkpoint(day: str, cards: list[dict], seen: dict) -> None:
+    """Сохраняет сделанное сразу: если запуск оборвётся, прочитанное не придётся читать и оплачивать снова."""
+    if cards:
+        write_day(day, cards)
+    save(STATE, seen)
+
+
 def summarize_all(picked: list[dict], model: str, seen: dict, today: date) -> tuple[list[dict], int]:
     """Пересказывает все отобранные. Непересказанные не помечаем: они вернутся в следующий запуск."""
-    stop_at, fails = time.monotonic() + TIME_BUDGET, 0
+    stop_at, fails, lock = time.monotonic() + TIME_BUDGET, 0, threading.Lock()
 
     def one(it: dict) -> tuple[bool, dict | None]:
         nonlocal fails
@@ -605,13 +632,13 @@ def summarize_all(picked: list[dict], model: str, seen: dict, today: date) -> tu
             print(f"::warning::{it['title'][:80]}: {str(e)[:200]}", flush=True)
             return False, None
         fails = 0
+        with lock:
+            seen["items"][it["id"]] = today.isoformat()
+            checkpoint(today.isoformat(), [card] if card else [], seen)
         return True, card
 
     with ThreadPoolExecutor(WORKERS) as pool:
         out = list(pool.map(one, picked))
-    for it, (ok, _) in zip(picked, out):
-        if ok:
-            seen["items"][it["id"]] = today.isoformat()
     return [c for _, c in out if c], sum(not ok for ok, _ in out)
 
 
@@ -638,14 +665,8 @@ def main() -> int:
         return 1
 
     model = os.environ.get("DIGEST_MODEL") or MODEL
-    titles, unique = set(), []
-    for c in sorted(cands, key=lambda c: c["source"] == "arxiv"):  # одна работа на двух сайтах — одна карточка
-        key = re.sub(r"\W+", "", c["title"].lower())
-        if key in titles:
-            seen["items"][c["id"]] = today.isoformat()
-        else:
-            titles.add(key)
-            unique.append(c)
+    # Одна работа на двух сайтах — одна карточка; первым берём не arXiv.
+    unique = drop_known(sorted(cands, key=lambda c: c["source"] == "arxiv"), seen, today.isoformat())
     picked, judged, failed = pick(unique, model)
     if failed and not judged:
         print("::error::Модель не ответила при отборе")
@@ -653,6 +674,7 @@ def main() -> int:
     print(f"Подходит: {len(picked)}")
     for i in judged - {p["id"] for p in picked}:
         seen["items"][i] = today.isoformat()
+    checkpoint(today.isoformat(), [], seen)
     done, missed = summarize_all(picked, model, seen, today)
     if picked and missed == len(picked):
         print("::error::Модель не ответила ни по одной публикации")
@@ -662,8 +684,6 @@ def main() -> int:
     horizon = (today - timedelta(days=400)).isoformat()
     listed = {c["id"] for c in cands}
     seen["items"] = {k: v for k, v in seen["items"].items() if v >= horizon or k in listed}
-    if done:
-        write_day(today.isoformat(), done)
     rebuild_index(health)
     save(STATE, seen)
     print(f"Готово: {len(done)} карточек. Модель: {', '.join(sorted(USED)) or model}, потрачено ${sum(COSTS):.2f}")
