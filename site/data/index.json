@@ -1,6 +1,10 @@
 {
- "updated": "2026-12-31T13:47:27+00:00",
+ "updated": "2027-01-01T14:11:36+00:00",
  "days": [
+  {
+   "day": "2027-01-01",
+   "count": 86
+  },
   {
    "day": "2026-12-31",
    "count": 98
@@ -25,7 +29,7 @@
  "health": {
   "arxiv": {
    "ok": true,
-   "found": 702
+   "found": 676
   },
   "natmachintell": {
    "ok": true,
@@ -68,8 +72,8 @@
    "found": 323
   },
   "deepmind": {
-   "ok": false,
-   "error": "not well-formed (invalid token): line 1, column 0"
+   "ok": true,
+   "found": 100
   },
   "google": {
    "ok": true,
